@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/chester-hill-solutions/ratchet-strap.git"
   },
-  "homepage": "https://github.com/chester-hill-solutions/ratchet-strap#readme",
+  "homepage": "https://ratchetstrap.chsolutions.ca/",
   "bugs": "https://github.com/chester-hill-solutions/ratchet-strap/issues",
   "keywords": [
     "eslint",
