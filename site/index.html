@@ -108,10 +108,11 @@
       <div class="split">
         <div>
           <h2>Let your agent decide.</h2>
-          <p class="body">Paste this into the agent that already knows your repository. It measures what ESLint reports today, finds the CI job that would run the gate, and tells you whether adopting this is a one-command change or a migration.</p>
-          <p class="body">It reports and stops. Nothing is installed, no config is edited, no baseline is written.</p>
+          <p class="body">Paste this into the agent that already knows your repository. It measures what ESLint actually enforces, checks what has been switched off or silenced, and tells you whether you need a ratchet or already have one.</p>
+          <p class="body">It also counts the usual tells: unused disables, type escapes, raised warning budgets, skipped tests. It reports and stops. Nothing is installed, no config is edited, no baseline is written.</p>
           <ul class="ticks">
-            <li>A verdict: adopt, adopt after one fix, or not a fit.</li>
+            <li>A verdict, and which condition it met.</li>
+            <li>What is enforced today: rules on, warnings that fail the build.</li>
             <li>The count it would baseline on day one, per rule.</li>
             <li>The exact CI job and command that would run the gate.</li>
             <li>The rules that must stay errors, so the baseline cannot hide them.</li>
@@ -127,20 +128,36 @@
 
 What it does: ESLint does the detection. RatchetStrap records the violations that already exist in a committed .ratchet-strap.json, fails the build on any new one, and fails again when a repaired violation is left in the baseline. Commands: ratchet-strap init | check | tighten | add | rules | profiles | migrate. Exit codes 0 pass, 1 violations, 2 bad input.
 
-Inspect this repository and answer:
-1. Is ESLint installed, and is there a flat config? What does `eslint . --format json` report today: total violations, errors vs warnings, and the top five rule ids?
-2. Is lint run in CI, on which trigger, and with what command? Does an existing ratchet, baseline or max-warnings budget already exist?
-3. Who changes lint config: how many contributors, and do coding agents commit here?
-4. Which of these rules would need to stay errors rather than baselined warnings?
+Measure enforcement, not just findings:
+1. What does `eslint . --format json` report today: total violations, errors vs warnings, top five rule ids?
+2. Does CI run lint, on which trigger, with what command, and do warnings fail the build? A warning that cannot fail a build is debt, not enforcement.
+3. How many rules are enabled, and how many are switched off or ignored in the flat config? Try `eslint --print-config src/x.ts`.
+4. Who changes lint config, and do coding agents commit here?
 
-Then decide, in this shape:
-- Verdict: adopt / adopt after one fix / not a fit
+Slop checks. Count these and report the counts. Do not fix any.
+- Suppression comments, and how many carry a written reason:
+  `grep -rn eslint-disable --include="*.ts*" .`
+- Disables that no longer suppress anything:
+  `eslint . --report-unused-disable-directives`
+- Type escapes: `grep -rn "@ts-ignore\|@ts-expect-error" .`
+- Raised budgets: `--max-warnings` in package.json or CI.
+- Tests made to pass by waiting: retries, raised timeouts, `.skip(`.
+
+How to decide:
+- adopt: lint is enforced and there is debt, a disabled rule, or any slop tell. This is the normal case.
+- adopt after one fix: no lint job in CI, or the job cannot fail the build.
+- not a fit: only if lint runs in CI with warnings as errors, the rule set is real, debt is near zero, and every slop count is zero.
+
+A zero-violation report is not a clean bill of health. Zero findings with no CI lint job, or with the rules switched off, is the case this tool exists for, not evidence against it.
+
+Then report, in this shape:
+- Verdict, and which of the three conditions it met
 - Day-one baseline: the counts you would accept, per rule
 - Hook point: the exact CI job and command to replace
-- Risks: stale entries, renamed files, count-profile drift, agent gaming
-- If not a fit: the smaller alternative, such as fixing the violations or setting --max-warnings
+- Risks: stale entries, renamed files, count drift, agent gaming
+- If not a fit: the smaller alternative, and why it beats this
 
-Base every number on output you ran, and quote the command that produced it.</pre>
+Base every number on output you ran, and quote the command.</pre>
         </div>
       </div>
     </div>
