@@ -41,18 +41,131 @@ $ echo $?
 1
 ```
 
+## The model
+
+**ESLint finds violations. The baseline records the ones you have agreed to live
+with. Every run proves the difference did not grow.**
+
+That is the whole product. Three outcomes:
+
+| What the report shows | What it means | Gate |
+| --- | --- | --- |
+| A violation that is **not** in the baseline | New debt | **fail** |
+| A baseline entry that **did not** appear | You repaired it, but the allowance is still there | **fail** until tightened |
+| A baseline that grew relative to a trusted revision | Someone raised the allowance | **fail**, whatever the report says |
+
+There is no "pass with new warnings". A green run means the baseline and the
+report still describe the same debt, and that the baseline has not grown since
+the last reviewed revision.
+
 ## Why
 
 Coding agents are good at making a red check green. Left alone they mock the
 thing under test, sleep until a race usually goes their way, retry the flake,
 raise the timeout, or add an `// eslint-disable`. Every one of those passes CI.
 
-RatchetStrap makes the honest path the one that also passes:
+RatchetStrap is built so the shortcut is *also* a gate failure:
 
-- a new identity fails;
-- a suppressed diagnostic still counts;
-- a repaired identity must be removed, not left as an allowance;
-- the baseline can only lose entries.
+| Shortcut | What RatchetStrap does |
+| --- | --- |
+| Fix the code but leave the allowance | `stale` entry fails until `tighten` |
+| Add a violation somewhere else | `added` identity fails |
+| Disable the rule inline | Suppressed diagnostics still count |
+| Add the new identity to the baseline | Predecessor comparison fails |
+| Raise a count budget | Counts are non-increasing |
+| Rerun until it passes | The comparison is deterministic |
+
+## How it works
+
+```mermaid
+flowchart LR
+  E[ESLint report] --> A[adapter]
+  A --> O[observation<br/>identities or counts]
+  B[.ratchet-strap.json] --> C{compare}
+  P[trusted predecessor] --> C
+  O --> C
+  C -->|not in baseline| N[added → fail]
+  C -->|baseline missing from report| S[stale → fail]
+  C -->|matches| OK[pass]
+  C -->|baseline grew vs predecessor| G[growth → fail]
+```
+
+1. **Detect.** RatchetStrap runs your installed ESLint (`--exec-eslint`) or
+   reads a report you already produced (`--report FILE`). It never installs,
+   upgrades or reconfigures ESLint.
+2. **Normalise.** An adapter turns diagnostics into a comparable observation.
+   The default is an **identity**: file, rule, message and occurrence number.
+   Line and column are excluded, so moving unchanged code within a file does not
+   invalidate the baseline. Suppressed messages are included in the numbering.
+3. **Compare.** The observation is diffed against the baseline, and the baseline
+   is diffed against a predecessor (a file, the previous commit, or the CI base
+   ref, depending on the profile). Any new debt, stale allowance, unsuppressed
+   error or baseline growth fails the gate.
+4. **Record.** `init` establishes the baseline once, `tighten` removes repaired
+   entries, and `add` accepts only the initial debt of a new rule. Each refuses
+   to absorb an unrelated regression.
+
+## A worked example
+
+Suppose the baseline carries one known violation:
+
+```json
+{
+  "schemaVersion": 2,
+  "mode": "identities",
+  "adapter": "eslint-identities@1",
+  "identities": {
+    "max-params": [
+      "app/mail.js:max-params:Function 'sendMessage' has too many parameters (6). Maximum allowed is 5.#1"
+    ]
+  }
+}
+```
+
+Someone adds a second six-parameter function and refactors the first one. The
+report now has one new diagnostic and none of the old one:
+
+```console
+$ ratchet-strap check --report eslint-report.json
+{
+  "ok": false,
+  "added": {
+    "max-params": [
+      "app/notify.js:max-params:Function 'notify' has too many parameters (6). Maximum allowed is 5.#1"
+    ]
+  },
+  "stale": {
+    "max-params": [
+      "app/mail.js:max-params:Function 'sendMessage' has too many parameters (6). Maximum allowed is 5.#1"
+    ]
+  }
+}
+$ echo $?
+1
+```
+
+Two separate facts, both true: new debt arrived, and the recorded debt was
+repaired. The gate is red until both are dealt with:
+
+```bash
+# remove the new debt, then record the repair
+ratchet-strap tighten --exec-eslint --write
+```
+
+`tighten` recomputes the baseline from the current report. It refuses if the
+report contains a new identity, an ESLint error or baseline growth, so it cannot
+be used to launder a regression.
+
+## Two counting modes
+
+| Mode | Identity | Detects | Cannot distinguish |
+| --- | --- | --- | --- |
+| `identities` **default** | file + rule + message + occurrence | A new occurrence anywhere; a repair must be tightened out | Removal and replacement of the same occurrence in one file |
+| `counts` | per-rule total | Growth beyond the recorded budget | One repair offsetting one new violation of the same rule |
+
+New projects should use identities. Count profiles exist to preserve a gate that
+already exists, and every legacied profile pins its adapter in the baseline.
+There is no implicit conversion between the two.
 
 ## Install
 
@@ -62,13 +175,12 @@ npm install --save-dev ratchet-strap
 bun add --dev ratchet-strap
 ```
 
-Requires Node 20.11 or later. RatchetStrap uses your project's ESLint; it never
-installs, upgrades or reconfigures one.
+Requires Node 20.11 or later.
 
 ## Quick start
 
-Enable the rules you want to ratchet in your ESLint flat config, then record
-the existing debt once:
+Enable the rules you want to ratchet in your ESLint flat config, then record the
+existing debt once:
 
 ```bash
 ratchet-strap init --rules no-console,complexity --exec-eslint
@@ -94,25 +206,6 @@ Already have a report? Skip the runner:
 eslint . --format json --no-cache --output-file eslint-report.json
 ratchet-strap check --report eslint-report.json
 ```
-
-## How it works
-
-```mermaid
-flowchart LR
-  E[ESLint] -->|JSON report| N[normalise]
-  N --> I[identity<br>file + rule + message + occurrence]
-  I --> C{compare}
-  B[.ratchet-strap.json] --> C
-  C -->|not in baseline| F[fail: new debt]
-  C -->|missing from report| S[fail: tighten the stale entry]
-  C -->|matches| OK[pass]
-  P[trusted predecessor] --> G[baseline growth guard]
-  G --> C
-```
-
-Identity keys exclude line and column, so moving unchanged code within a file
-does not invalidate the baseline. Suppressed messages participate in the same
-occurrence numbering, so a suppression cannot hide a tracked diagnostic.
 
 ## House rules
 
@@ -226,6 +319,29 @@ The CLI is the supported surface for most users; the API mirrors it.
   require a reviewed migration.
 - Count profiles are weaker by design; one repaired violation can offset one new
   violation of the same rule. Prefer identities.
+
+## How it is tested
+
+The gate is tested the way it tests a project: with a fault and a control.
+
+- **284 tests in 20 files** (`bun test src/`), run with typecheck and build in CI
+  on every push and pull request.
+- Every adapter has a fixture that must fail and a control that must pass. The
+  golden set makes that a requirement, not a habit: U8 says every gate needs a
+  fault and a control fixture proving both directions.
+- CLI tests spawn the real CLI in throwaway directories with real report files
+  and a fake ESLint executable. They assert the exit code (0/1/2), the JSON
+  output, and that a failed run left the baseline byte-identical.
+- Legacy adapters run against frozen copies of their original checker and
+  helpers, with recorded SHA-256 values, so parity cannot drift with the code.
+- Baseline writers are tested against the lock, an interrupted write, unchanged
+  input and a refused overwrite.
+- Telemetry uses an in-memory exporter and asserts that a retried operation
+  cannot repeat its effect.
+
+A consumer should keep the same pair around its own gate: a planted violation
+that must exit 1, and a clean report that must exit 0. Add a baseline entry and
+the growth guard must exit 1 as well.
 
 ## Contributing
 
