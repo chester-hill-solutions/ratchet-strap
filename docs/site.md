@@ -17,6 +17,12 @@ From the repository root:
 bun run deploy   # cf deploy
 ```
 
+CI deploys on every push to `main` that touches `site/`, the Cloudflare
+config or the lockfile (`.github/workflows/deploy.yml`). It needs a
+`CLOUDFLARE_API_TOKEN` repository secret with Workers Scripts: Edit
+permission; without the secret the job logs a notice and skips rather than
+failing. The manual command remains for local deploys.
+
 `cloudflare.config.ts` names the Worker (`ratchetstrap`), its custom domain and
 its 404 handling; `wrangler.config.ts` points the asset directory at `./site`.
 `cf` builds through Wrangler internally, so `wrangler` and `cf` are dev
@@ -32,6 +38,12 @@ platform, not served.
   Twitter tags, `sitemap.xml`, `robots.txt`, JSON-LD as a single `@graph`
   (Organization → WebSite → SoftwareApplication), and a short `llms.txt` that
   links to what an agent should read rather than restating the page.
+- **Search Console** — the site is registered in the collector's `sites` table
+  with `probe_url`, but `gsc_property` is unset: the domain property for
+  `chsolutions.ca` covers the subdomain, while the presence sweep keys on an
+  exact `sc-domain:` host. Add a `ratchetstrap.chsolutions.ca` property in
+  Search Console (verification inherits from the domain property) and set the
+  column to `sc-domain:ratchetstrap.chsolutions.ca`.
 - **Analytics** is CHS first-party: `https://stats.chesterhillsolutions.ca/b.js`
   with `data-site="ratchetstrap.chsolutions.ca"`. The site must exist in the
   collector's `sites` table, and requests must survive the CSP `script-src` and
