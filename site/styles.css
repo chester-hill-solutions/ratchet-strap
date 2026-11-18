@@ -14,6 +14,8 @@
   --muted: #a7a39d;
   --red: #f03a2a;
   --red-deep: #c22a1c;
+  --red-fill: #d8321f;
+  --on-red: #fdfbf7;
   --good: #5fd38a;
 
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -82,13 +84,25 @@ code.inline {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--red);
-  color: #0d0d0f;
+  background: var(--red-fill);
+  color: var(--on-red);
   padding: 10px 16px;
   font-weight: 600;
   z-index: 20;
 }
 .skip:focus { left: 12px; top: 12px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
 :focus-visible {
   outline: 2px solid var(--red);
@@ -167,8 +181,8 @@ code.inline {
 .btn-sm { padding: 9px 14px; font-size: 0.85rem; }
 .btn-lg { padding: 14px 24px; font-size: 1rem; }
 
-.btn-solid { background: var(--red); color: #120607; }
-.btn-solid:hover { background: #ff4a37; }
+.btn-solid { background: var(--red-fill); color: var(--on-red); }
+.btn-solid:hover { background: var(--red-deep); }
 
 .btn-ghost { border-color: #33333a; color: var(--ink); }
 .btn-ghost:hover { border-color: #4a4a53; background: rgba(255, 255, 255, 0.04); }
@@ -563,8 +577,8 @@ td em {
 
 .band {
   position: relative;
-  background: var(--red);
-  color: #100607;
+  background: var(--red-fill);
+  color: var(--on-red);
   overflow: hidden;
 }
 .band-inner {
@@ -594,7 +608,7 @@ td em {
   opacity: 0.9;
   background: repeating-linear-gradient(
     -62deg,
-    rgba(13, 6, 7, 0.22) 0 22px,
+    rgba(0, 0, 0, 0.16) 0 22px,
     transparent 22px 58px
   );
   mask-image: linear-gradient(to left, #000 40%, transparent 100%);
@@ -667,7 +681,7 @@ td em {
     border-bottom: 1px solid var(--line);
   }
   .nav.open { display: flex; }
-  .nav > a:not(.btn) { padding: 11px 0; font-size: 0.95rem; border-bottom: 1px solid var(--line-soft); }
+  .nav > a:not(.btn) { display: flex; align-items: center; min-height: 44px; padding: 4px 0; font-size: 0.95rem; border-bottom: 1px solid var(--line-soft); }
   .nav .btn { justify-content: center; margin-top: 10px; }
   .sect { padding: 72px 0; }
   .hero { padding-top: 48px; }
