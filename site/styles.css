@@ -303,6 +303,8 @@ h1 span { color: var(--red); display: inline-block; }
 .sect { padding: 96px 0; border-bottom: 1px solid var(--line-soft); }
 .sect h2 { margin-bottom: 18px; }
 
+section[id], #install { scroll-margin-top: 84px; }
+
 .sect-head { max-width: 62ch; margin-bottom: 56px; }
 .sect-head p { color: var(--ink-2); font-size: 1.05rem; margin-top: 16px; }
 
@@ -365,7 +367,7 @@ h1 span { color: var(--red); display: inline-block; }
 .term-bar span {
   margin-left: 8px;
   font: 400 0.72rem/1 var(--mono);
-  color: #6d6a66;
+  color: #918d86;
 }
 
 .term pre { margin: 0; padding: 22px 20px 24px; overflow-x: auto; }
@@ -417,7 +419,7 @@ h1 span { color: var(--red); display: inline-block; }
   border-bottom: 1px solid var(--line-soft);
   font: 400 0.72rem/1 var(--mono);
   letter-spacing: 0.06em;
-  color: #6d6a66;
+  color: #918d86;
 }
 
 .code {

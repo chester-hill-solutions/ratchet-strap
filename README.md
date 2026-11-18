@@ -242,14 +242,10 @@ your enabled profiles or your exclusions.
 | --- | --- | --- |
 | `eslint@1` **default** | `eslint-identities@1` | New and stale identities fail |
 | `eslint-counts@1` | `eslint-json@1` | Per-rule warning and suppressed counts cannot grow |
-| `legacy-counts@1` | `suppression-counts@1` | Suppression-comment accounting for an existing count gate |
-| `legacy-identities@1` | `identities-cycles@1` | Identities plus import cycles and predecessor protection |
-| `legacy-messages@1` | `message-counts@1` | Message counts for an existing message-based gate |
-| `legacy-strict-counts@1` | `strict-counts@1` | Strict suppression budgets with a required Git base |
 
-New projects should use `eslint@1`. The legacy profiles exist to preserve a
-gate that already exists, not as a starting point. Baselines pin their adapter,
-and there is no implicit conversion between counts and identities.
+New projects should use `eslint@1`. A project that already has a count gate can
+adopt `eslint-counts@1` deliberately; baselines pin their adapter, and there is
+no implicit conversion between counts and identities.
 
 ## Commands
 
@@ -261,8 +257,6 @@ and there is no implicit conversion between counts and identities.
 | `add` | Track another rule and accept only its initial debt |
 | `inspect` | Print the baseline, profile and tracked rules |
 | `rules` / `profiles` | Print the configured policy and profiles |
-| `detect` / `migrate` / `verify` | Recognise and migrate a legacy gate |
-| `import-*` | Import a recognised legacy baseline |
 
 Output is JSON. Exit codes: `0` passed, `1` violations or new debt,
 `2` invalid input or tool failure. `--previous-baseline FILE` rejects growth
@@ -271,28 +265,28 @@ against a versioned predecessor; fetch full history in CI (`fetch-depth: 0`).
 ## Golden defaults
 
 <details>
-<summary>Twelve rules every consumer follows, independent of language or framework.</summary>
+<summary>Twelve rules every consumer follows, with the mechanism that proves each one.</summary>
 
-| Id | Rule |
-| --- | --- |
-| U1 | A change that adds a tracked violation fails the gate. |
-| U2 | A baseline may only lose entries. Never raise one to make a change pass. |
-| U3 | A suppressed or disabled diagnostic still counts as a violation. |
-| U4 | A repaired violation must be removed from the baseline. |
-| U5 | Every exemption is scoped to one rule, one location and one written reason. |
-| U6 | One local command runs exactly the same checks as CI. |
-| U7 | Generated artefacts reproduce with no diff. |
-| U8 | Every gate has a fault and a control fixture proving both directions. |
-| U9 | No secret value reaches a response, log, span, error or built artefact. |
-| U10 | A published change carries a version bump and a changelog line. |
-| U11 | A shared module mock keeps the real export surface. |
-| U12 | Guarded code cannot opt out of the gate that guards it. |
+| Id | Rule | Enforced by |
+| --- | --- | --- |
+| U1 | A change that adds a tracked violation fails the gate. | Engine: `check` compares report and baseline |
+| U2 | A baseline may only lose entries. Never raise one to make a change pass. | Engine: predecessor growth guard |
+| U3 | A suppressed or disabled diagnostic still counts as a violation. | Engine: suppressed diagnostics are counted; unsuppressed errors fail |
+| U4 | A repaired violation must be removed from the baseline. | Engine: a stale entry fails until `tighten` |
+| U5 | Every exemption is scoped to one rule, one location and one written reason. | Review: the exemption is scoped and recorded |
+| U6 | One local command runs exactly the same checks as CI. | Consumer: one command, local and CI |
+| U7 | Generated artefacts reproduce with no diff. | Consumer: a build-and-diff check |
+| U8 | Every gate has a fault and a control fixture proving both directions. | Consumer: a fault and a control fixture per gate |
+| U9 | No secret value reaches a response, log, span, error or built artefact. | Consumer: a secret scan over code and artefacts |
+| U10 | A published change carries a version bump and a changelog line. | Consumer: a version and changelog gate |
+| U11 | A shared module mock keeps the real export surface. | Consumer: a mock detector |
+| U12 | Guarded code cannot opt out of the gate that guards it. | Review: the gate configuration is protected |
 
 </details>
 
-`GOLDEN_RULES`, `assertGoldenRules()`, `assertGoldenProfiles()` and
-`goldenProfile()` are exported. Profiles come from your house rules; the engine
-ships none.
+The table is honest about the boundary: four rules are proved by this engine,
+the rest by the consumer's checks or review. `GOLDEN_RULES` carries the same
+`enforcement` metadata, and `assertGoldenRules()` refuses a rule with none.
 
 ## API
 
@@ -324,24 +318,21 @@ The CLI is the supported surface for most users; the API mirrors it.
 
 The gate is tested the way it tests a project: with a fault and a control.
 
-- **284 tests in 20 files** (`bun test src/`), run with typecheck and build in CI
+- **92 tests in 8 files** (`bun test src/`), run with typecheck and build in CI
   on every push and pull request.
-- Every adapter has a fixture that must fail and a control that must pass. The
-  golden set makes that a requirement, not a habit: U8 says every gate needs a
-  fault and a control fixture proving both directions.
+- Identity and count comparisons have a fixture that must fail and a control
+  that must pass. The golden set makes that a requirement: U8 says every gate
+  needs both directions.
 - CLI tests spawn the real CLI in throwaway directories with real report files
   and a fake ESLint executable. They assert the exit code (0/1/2), the JSON
   output, and that a failed run left the baseline byte-identical.
-- Legacy adapters run against frozen copies of their original checker and
-  helpers, with recorded SHA-256 values, so parity cannot drift with the code.
 - Baseline writers are tested against the lock, an interrupted write, unchanged
   input and a refused overwrite.
-- Telemetry uses an in-memory exporter and asserts that a retried operation
-  cannot repeat its effect.
+- The golden defaults and the house-rules loader have their own tests.
 
-A consumer should keep the same pair around its own gate: a planted violation
-that must exit 1, and a clean report that must exit 0. Add a baseline entry and
-the growth guard must exit 1 as well.
+A consumer should keep the same pair around its gate: a planted violation that
+must exit 1, a clean report that must exit 0, and a raised baseline that must
+exit 1 through the growth guard.
 
 ## Contributing
 
