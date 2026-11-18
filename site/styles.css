@@ -280,20 +280,22 @@ h1 span { color: var(--red); display: inline-block; }
 .proof-inner {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 30px;
+  column-gap: 30px;
+  row-gap: 6px;
   padding: 16px 28px;
   font: 400 0.74rem/1.6 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.proof-inner span { display: inline-flex; align-items: center; gap: 30px; }
+.proof-inner span { display: inline-flex; align-items: center; }
 .proof-inner span + span::before {
   content: "";
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: #3a3a40;
+  margin-right: 12px;
 }
 
 /* ---------- sections ---------- */
@@ -642,6 +644,8 @@ td em {
   .foot-grid { grid-template-columns: 1fr; gap: 4px; padding-top: 40px; }
   .foot-base { flex-direction: column; gap: 6px; }
   .install { flex-wrap: wrap; }
+  .proof-inner span + span::before { display: none; }
+  .proof-inner { column-gap: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
