@@ -211,3 +211,32 @@ describe("metric improvements", () => {
     expect(result.added.complexity).toHaveLength(1);
   });
 });
+
+describe("baseline growth across metric changes", () => {
+  const metric = (value: number) =>
+    `a.ts:complexity:Function 'work' has a complexity of ${value}. Maximum allowed is 10.#1`;
+  const baselineAt = (value: number): IdentityBaseline => ({
+    schemaVersion: 2, mode: "identities", adapter: "eslint-identities@1",
+    identities: { "no-console": [], complexity: [metric(value)] },
+  });
+  const observationAt = (value: number): IdentityObservation => ({
+    adapter: "eslint-identities@1", identities: { "no-console": [], complexity: [metric(value)] },
+    counts: { "no-console": 0, complexity: 1 }, errors: [], diagnostics: [], files: 1,
+  });
+
+  test("a baseline that lowers a metric is a tightening, not growth", () => {
+    const result = evaluateIdentities(baselineAt(10), observationAt(10), baselineAt(12));
+    expect(result.baselineGrowth).toEqual({});
+    expect(result.ok).toBe(true);
+  });
+
+  test("a baseline that raises a metric is growth", () => {
+    const result = evaluateIdentities(baselineAt(12), observationAt(12), baselineAt(10));
+    expect(result.baselineGrowth).toEqual({ complexity: [metric(12)] });
+    expect(result.ok).toBe(false);
+  });
+
+  test("an unchanged metric is not growth", () => {
+    expect(evaluateIdentities(baselineAt(10), observationAt(10), baselineAt(10)).baselineGrowth).toEqual({});
+  });
+});
