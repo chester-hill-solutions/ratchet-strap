@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.3 — 2026-11-30
+
+- A baseline that **lowers** a metric (for example a complexity that went from
+  133 to 131) is now a tightening, not growth. `baselineGrowth` pairs the new
+  identity with the previous higher metric exactly as `added` pairs with
+  `stale`. Raising a metric in the baseline still fails.
+
 ## 0.7.2 — 2026-11-18
 
 - The build now removes `dist` before compiling, so deleted modules cannot ship

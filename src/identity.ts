@@ -187,6 +187,9 @@ export function evaluateIdentities(
       throw new Error("Predecessor baseline must have the same adapter and tracked rules");
     }
     baselineGrowth = difference(current.identities, previous.identities);
+    // A baseline that lowers a metric is a tightening, not growth. Pair it with
+    // the previous higher metric exactly as `added` is paired with `stale`.
+    reconcileImprovements(baselineGrowth, difference(previous.identities, current.identities));
   }
   const added = difference(identities, current.identities);
   const stale = difference(current.identities, identities);
