@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-12-22
 
 - Added identity-mode support for Biome (`biome-identities@1` / `biome@1`), Oxlint (`oxlint-identities@1` / `oxlint@1`) and Deno lint (`deno-lint-identities@1` / `deno-lint@1`) for both saved JSON reports and the new `--exec-biome`, `--exec-oxlint` and `--exec-deno-lint` runners.
 - Added `--config FILE` for the selected runner; `--eslint-config` remains the ESLint alias. Profile-specific default report names are `biome-report.json`, `oxlint-report.json` and `deno-lint-report.json`.
