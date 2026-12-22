@@ -17,8 +17,20 @@ export interface HouseRules {
 
 let configured: HouseRules = {};
 
+/** Validate a house-rules value before it becomes the active configuration. */
+export function assertHouseRules(value: unknown): asserts value is HouseRules {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("House rules module must export an object as default or houseRules");
+  }
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new Error("House rules module must export an object as default or houseRules");
+  }
+}
+
 /** Register the project's house rules. The CLI does this after loading its module. */
 export function configureHouseRules(rules: HouseRules): void {
+  assertHouseRules(rules);
   configured = rules;
 }
 

@@ -15,7 +15,7 @@ const help = `RatchetStrap ${packageVersion}
   inspect --baseline FILE
   rules | profiles
 
-Common: --root DIR (default: cwd), --baseline FILE (default: .ratchet-strap.json)
+Common: --root DIR (default: cwd), --baseline FILE (default: .ratchet-strap.json), --house-rules FILE|DIR (default: house-rules/index.mjs)
 Runner: --exec-eslint, --eslint-config FILE, --cache-location DIR
 Guard: --previous-baseline FILE rejects baseline growth
 Report default: eslint-report.json. Output is JSON. Exit: 0 success, 1 violations, 2 invalid input/tool failure.

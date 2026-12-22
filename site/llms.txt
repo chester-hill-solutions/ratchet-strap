@@ -12,8 +12,8 @@ Published as `@chester-hill-solutions/ratchet-strap` on npm. MIT licence, Node 2
 
 ## Facts an agent should not guess
 
-- Commands: `ratchet-strap rules | profiles | init | check | tighten | add | inspect | migrate | verify`.
-- `check` never writes. `tighten`, `add` and `migrate` preview unless `--write` is passed.
+- Commands: `ratchet-strap rules | profiles | init | check | tighten | add | inspect`.
+- `check` never writes. `tighten` and `add` preview unless `--write` is passed.
 - Exit codes: 0 passed, 1 violations or new debt, 2 invalid input or tool failure. Output is JSON.
 - The default baseline is `.ratchet-strap.json` (`--baseline FILE` overrides it).
 - An identity is the file, rule id, diagnostic message and occurrence number; line and column are not part of it.

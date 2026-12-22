@@ -36,6 +36,25 @@ describe("one ratchet product", () => {
     expect(checkBaseline(baseline, observeBaseline(baseline, moved, "/repo")).ok).toBe(true);
   });
 
+  test("deliberate tradeoff: replacing an identical diagnostic at another line in the same file still passes", () => {
+    // Identity mode deliberately omits line and column so a moved violation keeps its identity.
+    // The consequence: fixing an old warning on one line and introducing an identical rule+message
+    // warning on another line of the same file keeps the same occurrence ordinal (#1), so the gate
+    // cannot distinguish the replacement and does not fail.
+    const baseline = parseRatchetBaseline({
+      schemaVersion: 2, mode: "identities", adapter: "eslint-identities@1",
+      identities: { "no-console": ["a.js:no-console:Violation#1"] },
+    });
+    const replaced = [{
+      filePath: "/repo/a.js",
+      messages: [{ ruleId: "no-console", severity: 1, message: "Violation", line: 42 }],
+      suppressedMessages: [],
+    }];
+    const result = checkBaseline(baseline, observeBaseline(baseline, replaced, "/repo"));
+    expect(result.ok).toBe(true);
+    expect(result.mode === "identities" && result.added).toEqual({});
+  });
+
   test("count predecessor protection catches an inflated allowance even when lint passes", () => {
     const previous = parseRatchetBaseline({ schemaVersion: 1, adapter: "eslint-json@1", counts: { "no-console": 1 } });
     const current = parseRatchetBaseline({ schemaVersion: 1, adapter: "eslint-json@1", counts: { "no-console": 2 } });
