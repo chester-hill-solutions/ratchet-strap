@@ -1,6 +1,6 @@
 {
   "name": "@chester-hill-solutions/ratchet-strap",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Lint-debt ratchets for ESLint, Biome, Oxlint and Deno lint",
   "type": "module",
   "license": "MIT",
