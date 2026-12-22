@@ -5,6 +5,10 @@
 <h1 align="center">RatchetStrap</h1>
 
 <p align="center">
+  <sub><a href="https://ratchetstrap.chsolutions.ca/">ratchetstrap.chsolutions.ca</a></sub>
+</p>
+
+<p align="center">
   <em>A ratchet for lint debt. New violations fail, repaired ones must be removed,<br>and the baseline only ever shrinks.</em>
 </p>
 
@@ -414,13 +418,13 @@ Use an npm alias. npm installs the org-owned package under the bare name, so
 imports and `npx` work without a wrapper package:
 
 ```bash
-npm install ratchet-strap@npm:@chester-hill-solutions/ratchet-strap@^0.7.0
+npm install ratchet-strap@npm:@chester-hill-solutions/ratchet-strap@^0.8.0
 ```
 
 ```json
 {
   "devDependencies": {
-    "ratchet-strap": "npm:@chester-hill-solutions/ratchet-strap@^0.7.0"
+    "ratchet-strap": "npm:@chester-hill-solutions/ratchet-strap@^0.8.0"
   }
 }
 ```

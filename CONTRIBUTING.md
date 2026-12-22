@@ -15,15 +15,15 @@ Run the same checks before opening a pull request; CI runs all four.
 
 ## Scope
 
-- The engine owns baselines, adapters, the ESLint runner, the CLI and the twelve
-  golden defaults.
+- The engine owns baselines, adapters, the linter runners (ESLint, Biome,
+  Oxlint and Deno lint), the CLI and the twelve golden defaults.
 - Thresholds, named profiles and enabled golden rules belong in `house-rules/`.
   A pull request that hard-codes a project's thresholds in `src/` will be asked
   to move them.
 - A new adapter should preserve an existing gate's exact semantics and state
   what it cannot distinguish. Add a fault fixture and a control fixture.
 - Do not add a dependency where the standard library or the existing code will
-  do. Do not upgrade ESLint for the consumer.
+  do. Do not upgrade a consumer's linter.
 
 ## Pull requests
 

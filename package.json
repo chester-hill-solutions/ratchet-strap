@@ -1,17 +1,21 @@
 {
   "name": "@chester-hill-solutions/ratchet-strap",
   "version": "0.8.0",
-  "description": "Shared lint policies, identity and count ratchets, and verified legacy adoption",
+  "description": "Lint-debt ratchets for ESLint, Biome, Oxlint and Deno lint",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/chester-hill-solutions/ratchet-strap.git"
   },
-  "homepage": "https://github.com/chester-hill-solutions/ratchet-strap#readme",
+  "homepage": "https://ratchetstrap.chsolutions.ca/",
   "bugs": "https://github.com/chester-hill-solutions/ratchet-strap/issues",
   "keywords": [
     "eslint",
+    "biome",
+    "oxlint",
+    "deno",
+    "deno-lint",
     "lint",
     "linting",
     "ratchet",
