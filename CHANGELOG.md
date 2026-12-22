@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 — 2026-12-22
 
 - Corrected the README npm alias examples to `^0.8.0`, added the website link, and
   generalized CONTRIBUTING, SECURITY and house-rules docs from ESLint-only to all
