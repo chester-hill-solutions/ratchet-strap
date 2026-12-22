@@ -1,6 +1,13 @@
 import type { Diagnostic, RuleChange } from "./types.js";
 
-export type IdentityAdapterId = "eslint-identities@1";
+export const identityAdapters = [
+  "eslint-identities@1",
+  "biome-identities@1",
+  "oxlint-identities@1",
+  "deno-lint-identities@1",
+] as const;
+
+export type IdentityAdapterId = (typeof identityAdapters)[number];
 export type IdentityMap = Record<string, string[]>;
 
 export interface IdentityBaseline {

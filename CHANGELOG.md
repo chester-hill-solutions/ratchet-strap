@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added identity-mode support for Biome (`biome-identities@1` / `biome@1`), Oxlint (`oxlint-identities@1` / `oxlint@1`) and Deno lint (`deno-lint-identities@1` / `deno-lint@1`) for both saved JSON reports and the new `--exec-biome`, `--exec-oxlint` and `--exec-deno-lint` runners.
+- Added `--config FILE` for the selected runner; `--eslint-config` remains the ESLint alias. Profile-specific default report names are `biome-report.json`, `oxlint-report.json` and `deno-lint-report.json`.
+- Baseline adapters pin the linter and report format, so a baseline cannot silently switch between ESLint, Biome, Oxlint and Deno lint. The public profile list now reports these profiles, and `--adapter` accepts the new identity adapters.
+- Biome, Oxlint and Deno lint are identity-only. Their JSON reports do not expose inline-suppressed diagnostics, so only ESLint can count suppressed findings; hard errors from the other tools still fail the gate.
+- Added parser, adapter, runner and CLI tests for all three linters, including malformed-report rejection and profile/runner mismatch checks.
+- Updated the README, website copy, `llms.txt` and a new ADR (`docs/adr/0002-multi-linter-adapters.md`) to document the supported linters and their limitations.
+
 ## 0.7.4 — 2026-12-22
 
 - `--house-rules` accepts a file or a directory (loading `<dir>/index.mjs`), supports

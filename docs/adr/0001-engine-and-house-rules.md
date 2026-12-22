@@ -1,6 +1,8 @@
 # 0001 — Engine and vendored house rules
 
-Status: accepted, 2026-11-17.
+Status: accepted, 2026-11-17. Partially superseded by
+[0002](0002-multi-linter-adapters.md) for the added Biome, Oxlint and Deno lint
+profiles.
 
 ## Context
 

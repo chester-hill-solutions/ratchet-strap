@@ -1,7 +1,9 @@
 import { diffRatchet } from "./ratchet.js";
-import { parseEslintReports } from "./eslint-report.js";
-import type {
-  IdentityAdapterId, IdentityBaseline, IdentityEvaluation, IdentityMap, IdentityObservation,
+import { parseReports } from "./reports.js";
+import {
+  identityAdapters,
+  type IdentityAdapterId, type IdentityBaseline, type IdentityEvaluation, type IdentityMap,
+  type IdentityObservation,
 } from "./identity-types.js";
 import { getProfile } from "./profiles.js";
 import type { Diagnostic } from "./types.js";
@@ -13,8 +15,10 @@ function sameRules(left: IdentityMap, right: IdentityMap): boolean {
 
 export function parseIdentityBaseline(value: unknown): IdentityBaseline {
   function parseAdapter(value: unknown): IdentityAdapterId {
-    if (value === "eslint-identities@1") return value;
-    throw new Error(`Unknown identity adapter: ${String(value)}`);
+    if (typeof value === "string" && (identityAdapters as readonly string[]).includes(value)) {
+      return value as IdentityAdapterId;
+    }
+    throw new Error(`Unknown identity adapter: ${String(value)}. Supported: ${identityAdapters.join(", ")}`);
   }
 
   function parseIdentities(value: unknown, label: string): IdentityMap {
@@ -66,7 +70,8 @@ export function summarizeIdentities(
   if (tracked.length === 0 || tracked.some((rule) => !rule.trim()) || new Set(tracked).size !== tracked.length) {
     throw new Error("Expected unique, non-empty tracked rule IDs");
   }
-  const files = parseEslintReports(reports, { root: options.root, requireSuppressed: true });
+  const parsed = parseReports(reports, { adapter: options.adapter, root: options.root });
+  const files = parsed.files;
   const identities: IdentityMap = Object.fromEntries(tracked.map((ruleId) => [ruleId, []]));
   const { adapter } = parseIdentityBaseline({ schemaVersion: 2, mode: "identities", adapter: options.adapter, identities });
   const occurrences = new Map<string, number>();
@@ -94,7 +99,7 @@ export function summarizeIdentities(
   for (const values of Object.values(identities)) values.sort();
   return {
     adapter, identities, counts: Object.fromEntries(Object.entries(identities).map(([ruleId, values]) => [ruleId, values.length])),
-    errors, diagnostics, files: files.length,
+    errors, diagnostics, files: parsed.scannedFiles,
   };
 }
 
@@ -213,6 +218,6 @@ export function tightenIdentities(
   previousBaseline?: IdentityBaseline,
 ): IdentityBaseline {
   const result = evaluateIdentities(baseline, observation, previousBaseline);
-  if (!result.canTighten) throw new Error("Cannot tighten with new identities, ESLint errors, or baseline growth");
+  if (!result.canTighten) throw new Error("Cannot tighten with new identities, linter errors, or baseline growth");
   return parseIdentityBaseline({ ...baseline, identities: observation.identities });
 }

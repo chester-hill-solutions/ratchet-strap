@@ -1,8 +1,8 @@
 # RatchetStrap
 
-> An ESLint-native CLI that records the lint violations a repository already has in a committed baseline, fails the build on any new one, and fails again when a repaired violation is left stale.
+> A linter-native CLI that records the lint violations a repository already has in a committed baseline, fails the build on any new one, and fails again when a repaired violation is left stale.
 
-Published as `@chester-hill-solutions/ratchet-strap` on npm. MIT licence, Node 20.11 or later. It ships no ESLint and changes no configuration; ESLint does the detection and RatchetStrap compares its output with `.ratchet-strap.json`.
+Published as `@chester-hill-solutions/ratchet-strap` on npm. MIT licence, Node 20.11 or later. It ships no linter and changes no configuration; the linter does the detection and RatchetStrap compares its output with `.ratchet-strap.json`. ESLint is the default; Biome, Oxlint and Deno lint reports are supported through pinned adapters.
 
 ## Read this first
 
@@ -17,9 +17,10 @@ Published as `@chester-hill-solutions/ratchet-strap` on npm. MIT licence, Node 2
 - Exit codes: 0 passed, 1 violations or new debt, 2 invalid input or tool failure. Output is JSON.
 - The default baseline is `.ratchet-strap.json` (`--baseline FILE` overrides it).
 - An identity is the file, rule id, diagnostic message and occurrence number; line and column are not part of it.
-- A suppressed or disabled diagnostic still counts. A repaired violation must be removed from the baseline.
-- `eslint@1` is the recommended profile. Count profiles are weaker by design: one repaired violation can offset a new one of the same rule anywhere in scope.
+- A suppressed or disabled ESLint diagnostic still counts. A repaired violation must be removed from the baseline.
+- `eslint@1` is the default profile. `biome@1`, `oxlint@1` and `deno-lint@1` track those linters in identity mode. Count profiles (`eslint-counts@1`) are ESLint-only and weaker by design: one repaired violation can offset a new one of the same rule anywhere in scope.
+- Suppressed diagnostics are counted for ESLint only: Biome, Oxlint and Deno lint JSON reports do not expose them.
 
 ## Evaluate fit
 
-The page at https://ratchetstrap.chsolutions.ca/ carries a copyable prompt under "Let your agent decide" that asks a coding agent to measure the repository's current ESLint output, find the CI job, and return an adopt / not-a-fit verdict without changing anything.
+The page at https://ratchetstrap.chsolutions.ca/ carries a copyable prompt under "Let your agent decide" that asks a coding agent to measure the repository's current linter output, find the CI job, and return an adopt / not-a-fit verdict without changing anything.
