@@ -17,8 +17,9 @@ are supported on a best-effort basis.
 
 ## Scope
 
-RatchetStrap reads ESLint reports, writes baseline files and runs the
-consumer's installed ESLint. Reports that matter include:
+RatchetStrap reads ESLint, Biome, Oxlint and Deno lint reports, writes
+baseline files and runs the consumer's selected linter. Reports that matter
+include:
 
 - a baseline write that can lose or corrupt unrelated entries;
 - a comparison that accepts new debt or a raised allowance;
@@ -26,5 +27,5 @@ consumer's installed ESLint. Reports that matter include:
   a baseline path;
 - a secret or credential written to output, a log or a span.
 
-The engine never downloads ESLint, executes a remote rule or sends report
+The engine never downloads a linter, executes a remote rule or sends report
 content off the machine.

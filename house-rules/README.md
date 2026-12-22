@@ -1,8 +1,8 @@
 # House rules
 
 RatchetStrap is a mechanism, not a house style. The engine ships identities,
-count budgets, the ESLint runner, the CLI and the twelve golden defaults
-(`U1`–`U12`). Thresholds, named profiles, enabled golden profiles and adoption
+count budgets, the linter runners (ESLint, Biome, Oxlint and Deno lint), the CLI
+and the twelve golden defaults (`U1`–`U12`). Thresholds, named profiles, enabled golden profiles and adoption
 recipes belong here, in a directory your repository owns.
 
 ## Use it

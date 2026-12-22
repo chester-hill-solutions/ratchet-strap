@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Corrected the README npm alias examples to `^0.8.0`, added the website link, and
+  generalized CONTRIBUTING, SECURITY and house-rules docs from ESLint-only to all
+  supported linters.
+- Updated package metadata for npm discovery (Biome, Oxlint and Deno keywords;
+  package homepage points at the website) and fixed the website's README profile
+  anchor.
+
 ## 0.8.0 — 2026-12-22
 
 - Added identity-mode support for Biome (`biome-identities@1` / `biome@1`), Oxlint (`oxlint-identities@1` / `oxlint@1`) and Deno lint (`deno-lint-identities@1` / `deno-lint@1`) for both saved JSON reports and the new `--exec-biome`, `--exec-oxlint` and `--exec-deno-lint` runners.
