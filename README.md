@@ -22,17 +22,18 @@
 
 ---
 
-ESLint finds violations. RatchetStrap compares them with a baseline you review
-and commit. An identity that is not in the baseline fails the gate; an identity
-that no longer appears must be tightened out. The baseline is compared with a
-trusted revision, so it cannot be raised to make a change pass.
+ESLint, Biome, Oxlint or Deno lint find violations. RatchetStrap compares them
+with a baseline you review and commit. An identity that is not in the baseline
+fails the gate; an identity that no longer appears must be tightened out. The
+baseline is compared with a trusted revision, so it cannot be raised to make a
+change pass.
 
 The engine is deliberately opinion-free: thresholds, named profiles and enabled
 golden rules live in a `house-rules/` directory your repository owns.
 
 > **Not a linter.** RatchetStrap ships no rules and never reads your source.
-> ESLint detects; RatchetStrap ratchets the report. If you do not run ESLint,
-> there is nothing here to ratchet.
+> Your linter detects; RatchetStrap ratchets the report. If you do not run a
+> supported linter, there is nothing here to ratchet.
 
 ```console
 $ ratchet-strap check --exec-eslint
@@ -52,8 +53,8 @@ $ echo $?
 
 ## The model
 
-**ESLint finds violations. The baseline records the ones you have agreed to live
-with. Every run proves the difference did not grow.**
+**Your linter finds violations. The baseline records the ones you have agreed to
+live with. Every run proves the difference did not grow.**
 
 That is the whole product. Three outcomes:
 
@@ -79,7 +80,7 @@ RatchetStrap is built so the shortcut is *also* a gate failure:
 | --- | --- |
 | Fix the code but leave the allowance | `stale` entry fails until `tighten` |
 | Add a violation somewhere else | `added` identity fails |
-| Disable the rule inline | Suppressed diagnostics still count |
+| Disable the rule inline (ESLint) | Suppressed diagnostics still count |
 | Add the new identity to the baseline | Predecessor comparison fails |
 | Raise a count budget | Counts are non-increasing |
 | Rerun until it passes | The comparison is deterministic |
@@ -87,16 +88,16 @@ RatchetStrap is built so the shortcut is *also* a gate failure:
 ## What it actually does
 
 RatchetStrap is a deterministic Node script. It never reads your source. It
-reads the JSON ESLint already produced and compares it with a committed file.
+reads the JSON your linter already produced and compares it with a committed file.
 
 | Actor | Tests | How |
 | --- | --- | --- |
-| **ESLint** | your code against its rules | AST and rule implementations |
-| **RatchetStrap** | ESLint's report against the baseline | exact string set comparison |
-| **the test suite** | RatchetStrap itself | `bun test`, 92 deterministic tests |
+| **Your linter** (ESLint by default; Biome, Oxlint and Deno lint also supported) | your code against its rules | AST and rule implementations |
+| **RatchetStrap** | the linter report against the baseline | exact string set comparison |
+| **the test suite** | RatchetStrap itself | `bun test`, 133 deterministic tests |
 
 ```text
-report = spawn(eslint) | read(--report)
+report = spawn(linter) | read(--report)
 
 for file in report:
   for message in file.messages ++ file.suppressedMessages:
@@ -111,7 +112,7 @@ ok    = added.empty && stale.empty && errors.empty && growth.empty
 exit  ok ? 0 : 1
 ```
 
-`spawn` is the only execution. ESLint does the parsing and the rule logic;
+`spawn` is the only execution. The linter does the parsing and the rule logic;
 RatchetStrap does set arithmetic on strings and writes one local JSON file.
 
 - **No LLM, no model call, no embeddings.** There is nothing to be
@@ -127,12 +128,14 @@ RatchetStrap does set arithmetic on strings and writes one local JSON file.
   checked against it, so an agent cannot add an identity and pass.
 
 What it does **not** do: run your tests, judge whether a rule is correct, decide
-whether a suppression is honest, or inspect source. Those are ESLint's job, your
-review's job, or a test-honesty linter's job.
+whether a suppression is honest, or inspect source. Those are the linter's job,
+your review's job, or a test-honesty linter's job.
 
 ## ESLint in one minute
 
-RatchetStrap is a ledger for ESLint. It contains no lint rules.
+RatchetStrap is a ledger for your linter's report. It contains no lint rules.
+ESLint is the default, and the same shape applies to the other supported
+linters.
 
 1. **You give ESLint a config.** A flat config names the files, the parser, the
    plugins and the rules.
@@ -383,8 +386,8 @@ ratchet-strap tighten --exec-eslint --write
 ```
 
 `tighten` recomputes the baseline from the current report. It refuses if the
-report contains a new identity, an ESLint error or baseline growth, so it cannot
-be used to launder a regression.
+report contains a new identity, a hard error or baseline growth, so it cannot be
+used to launder a regression.
 
 ## Two counting modes
 
@@ -457,6 +460,54 @@ eslint . --format json --no-cache --output-file eslint-report.json
 ratchet-strap check --report eslint-report.json
 ```
 
+## Other linters
+
+ESLint is the default and the only linter with a count profile. Biome, Oxlint and
+Deno lint are supported in identity mode through adapters pinned in the baseline:
+
+| Linter | Profile | Runner flag | Default report | Rule id stored in the baseline |
+| --- | --- | --- | --- | --- |
+| ESLint | `eslint@1` **default**, `eslint-counts@1` | `--exec-eslint` | `eslint-report.json` | `ruleId` |
+| Biome | `biome@1` | `--exec-biome` | `biome-report.json` | `category`, e.g. `lint/suspicious/noDebugger` |
+| Oxlint | `oxlint@1` | `--exec-oxlint` | `oxlint-report.json` | `code`, e.g. `eslint(no-debugger)` |
+| Deno lint | `deno-lint@1` | `--exec-deno-lint` | `deno-lint-report.json` | `code`, e.g. `no-unused-vars` |
+
+The baseline records the adapter
+(`eslint-identities@1`, `biome-identities@1`, `oxlint-identities@1` or
+`deno-lint-identities@1`), so `check`, `tighten` and `add` dispatch from the
+baseline. There is no implicit conversion between linter reports or baselines.
+
+```bash
+# Biome
+ratchet-strap init --profile biome@1 --rules lint/suspicious/noDebugger --exec-biome
+ratchet-strap check --exec-biome
+
+# Oxlint
+ratchet-strap init --profile oxlint@1 --rules 'eslint(no-debugger)' --exec-oxlint
+ratchet-strap check --exec-oxlint
+
+# Deno lint (uses node_modules/.bin/deno when present, otherwise deno on PATH)
+ratchet-strap init --profile deno-lint@1 --rules no-unused-vars --exec-deno-lint
+ratchet-strap check --exec-deno-lint
+```
+
+Or feed a saved report. The profile's default report name is used when
+`--report` is omitted:
+
+```bash
+biome lint --reporter=json . > biome-report.json
+ratchet-strap init --profile biome@1 --rules lint/suspicious/noDebugger --report biome-report.json
+ratchet-strap check   # reads biome-report.json from the baseline's profile
+```
+
+`--config FILE` passes the chosen linter's config path to the runner;
+`--eslint-config FILE` remains an ESLint alias. Biome error/fatal diagnostics,
+Oxlint error diagnostics and Deno lint's `errors` array are hard errors and fail
+regardless of the baseline. Biome/Oxlint/Deno lint JSON reports do not expose
+suppressed diagnostics, so only ESLint can count inline-suppressed findings; the
+other adapters ratchet the diagnostics those tools report. Count profiles
+(`eslint-counts@1`) are ESLint-only.
+
 ## House rules
 
 Copy the starter and edit it:
@@ -491,12 +542,17 @@ your enabled profiles or your exclusions.
 
 | Profile | Adapter | Comparison |
 | --- | --- | --- |
-| `eslint@1` **default** | `eslint-identities@1` | New and stale identities fail |
+| `eslint@1` **default** | `eslint-identities@1` | New and stale ESLint identities fail |
 | `eslint-counts@1` | `eslint-json@1` | Per-rule warning and suppressed counts cannot grow |
+| `biome@1` | `biome-identities@1` | New and stale Biome lint identities fail |
+| `oxlint@1` | `oxlint-identities@1` | New and stale Oxlint identities fail |
+| `deno-lint@1` | `deno-lint-identities@1` | New and stale Deno lint identities fail |
 
-New projects should use `eslint@1`. A project that already has a count gate can
-adopt `eslint-counts@1` deliberately; baselines pin their adapter, and there is
-no implicit conversion between counts and identities.
+New projects should use an identity profile: `eslint@1` for ESLint, or the
+matching profile for Biome, Oxlint or Deno lint. A project that already has an
+ESLint count gate can adopt `eslint-counts@1` deliberately; baselines pin their
+adapter, and there is no implicit conversion between counts and identities or
+between linter adapters.
 
 ### Identity stability and its tradeoff
 
@@ -525,6 +581,8 @@ manually.
 Output is JSON. Exit codes: `0` passed, `1` violations or new debt,
 `2` invalid input or tool failure. `--previous-baseline FILE` rejects growth
 against a versioned predecessor; fetch full history in CI (`fetch-depth: 0`).
+Report commands read `<tool>-report.json` by default; runner commands accept
+`--exec-eslint`, `--exec-biome`, `--exec-oxlint` or `--exec-deno-lint`.
 
 ## Golden defaults
 
@@ -571,25 +629,29 @@ The CLI is the supported surface for most users; the API mirrors it.
 
 ## Limits
 
-- The engine never downloads ESLint and never changes your configuration.
+- The engine never downloads a linter and never changes your configuration.
 - Historical comparison requires the predecessor file or the Git history.
 - Identities are diagnostic, not semantic: a rename or a message change can
   require a reviewed migration.
 - Count profiles are weaker by design; one repaired violation can offset one new
   violation of the same rule. Prefer identities.
+- Inline-suppressed diagnostics are counted for ESLint only: Biome, Oxlint and
+  Deno lint JSON reports do not expose suppressions.
+- Biome, Oxlint and Deno lint are identity-only; `eslint-counts@1` remains an
+  ESLint compatibility profile.
 
 ## How it is tested
 
 The gate is tested the way it tests a project: with a fault and a control.
 
-- **92 tests in 8 files** (`bun test src/`), run with typecheck and build in CI
+- **133 tests in 11 files** (`bun test src/`), run with typecheck and build in CI
   on every push and pull request.
 - Identity and count comparisons have a fixture that must fail and a control
   that must pass. The golden set makes that a requirement: U8 says every gate
   needs both directions.
 - CLI tests spawn the real CLI in throwaway directories with real report files
-  and a fake ESLint executable. They assert the exit code (0/1/2), the JSON
-  output, and that a failed run left the baseline byte-identical.
+  and fake ESLint, Biome, Oxlint and Deno executables. They assert the exit code
+  (0/1/2), the JSON output, and that a failed run left the baseline byte-identical.
 - Baseline writers are tested against the lock, an interrupted write, unchanged
   input and a refused overwrite.
 - The golden defaults and the house-rules loader have their own tests.

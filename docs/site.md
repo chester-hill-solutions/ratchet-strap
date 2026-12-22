@@ -41,8 +41,9 @@ platform, not served.
 
 ## Rules
 
-Profiles and the twelve golden defaults are not repeated on the page; the
-quickstart links to their README anchors. A public page states a condition
+The full profile table and the twelve golden defaults are not repeated on the
+page; linter examples show only the flags needed to run them and link to the
+README for the complete list. A public page states a condition
 whenever a guarantee has one — "cannot be raised" only holds with
 `--previous-baseline` or full history in CI, and the page says so.
 

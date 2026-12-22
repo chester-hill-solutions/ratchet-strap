@@ -89,7 +89,7 @@ describe("identity comparison", () => {
     expect(observed.counts["no-console"]).toBe(1);
     expect(observed.errors).toHaveLength(1);
     expect(evaluateIdentities(baseline, observed).canTighten).toBe(false);
-    expect(() => tightenIdentities(baseline, observed)).toThrow("ESLint errors");
+    expect(() => tightenIdentities(baseline, observed)).toThrow("linter errors");
   });
 
   test("tracked hard errors receive identities while suppressed errors count without becoming hard errors", () => {

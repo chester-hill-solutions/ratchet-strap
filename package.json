@@ -1,6 +1,6 @@
 {
   "name": "@chester-hill-solutions/ratchet-strap",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "description": "Shared lint policies, identity and count ratchets, and verified legacy adoption",
   "type": "module",
   "license": "MIT",
@@ -64,6 +64,7 @@
     "wrangler": "^4.164.0"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

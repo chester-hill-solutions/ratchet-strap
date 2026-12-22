@@ -4,14 +4,19 @@ import { resolve } from "node:path";
 import { parseBaseline } from "./baseline.js";
 import { parseIdentityBaseline } from "./identity.js";
 import { addRules, checkBaseline, observeBaseline, tightenBaseline } from "./product.js";
-import { getProfile, profileForAdapter, profiles } from "./profiles.js";
-import { runEslint } from "./runner.js";
+import { getProfile, linterForProfile, profileForAdapter, profiles } from "./profiles.js";
+import type { LinterId } from "./profiles.js";
+import { runLinter } from "./runner.js";
 import { readJson, writeBaseline } from "./io.js";
 import type { RatchetBaseline } from "./product.js";
 
 export interface ReportOptions {
   report?: string;
   execEslint?: boolean;
+  execBiome?: boolean;
+  execOxlint?: boolean;
+  execDenoLint?: boolean;
+  config?: string;
   eslintConfig?: string;
   cacheLocation?: string;
 }
@@ -48,16 +53,41 @@ export function emptyBaseline(rules: readonly string[], profileId = "eslint@1", 
   });
 }
 
+function execFlag(tool: LinterId): string {
+  return tool === "deno-lint" ? "--exec-deno-lint" : `--exec-${tool}`;
+}
+
 export function loadReport(root: string, baseline: RatchetBaseline, options: ReportOptions): unknown {
-  if (options.report && options.execEslint) throw new Error("Choose either --report or --exec-eslint");
-  if (!options.execEslint && (options.eslintConfig || options.cacheLocation)) throw new Error("ESLint runner flags require --exec-eslint");
-  if (!options.execEslint) return readJson(resolve(root, options.report ?? "eslint-report.json"));
   const profile = baseline.schemaVersion === 2 && baseline.profileId
     ? getProfile(baseline.profileId)
     : profileForAdapter(baseline.adapter);
-  return runEslint(resolve(root, profile.eslintDirectory ?? "."), {
-    config: options.eslintConfig ?? profile.eslintConfig,
-    cacheLocation: options.cacheLocation ?? profile.cacheLocation,
+  const requested: LinterId[] = [];
+  if (options.execEslint) requested.push("eslint");
+  if (options.execBiome) requested.push("biome");
+  if (options.execOxlint) requested.push("oxlint");
+  if (options.execDenoLint) requested.push("deno-lint");
+  if (requested.length > 1) throw new Error("Choose at most one --exec-* flag");
+  if (options.report && requested.length) throw new Error("Choose either --report or an --exec-* flag");
+  if (options.config && options.eslintConfig) throw new Error("Choose either --config or --eslint-config");
+  if (!options.execEslint && (options.eslintConfig || options.cacheLocation)) {
+    throw new Error("ESLint runner flags require --exec-eslint");
+  }
+  if (options.config && requested.length === 0) throw new Error("Runner flags require an --exec-* option");
+
+  const expected = linterForProfile(profile);
+  const configuredReport = options.report ?? profile.report ?? `${expected}-report.json`;
+  if (requested.length === 0) return readJson(resolve(root, configuredReport));
+  const runner = requested[0] as LinterId;
+  if (runner !== expected) {
+    throw new Error(`Profile ${profile.id} uses ${expected}; use ${execFlag(expected)}`);
+  }
+  const config = options.config
+    ?? (runner === "eslint" ? options.eslintConfig : undefined)
+    ?? profile.config
+    ?? profile.eslintConfig;
+  return runLinter(runner, resolve(root, profile.eslintDirectory ?? "."), {
+    config,
+    cacheLocation: runner === "eslint" ? options.cacheLocation ?? profile.cacheLocation : undefined,
   });
 }
 

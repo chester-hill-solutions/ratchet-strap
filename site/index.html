@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>RatchetStrap — ratchet away the slop</title>
-<meta name="description" content="Make ESLint improve your code. Set your rules, keep the slop out, and tighten up what you already have. New violations fail the build; repaired ones have to be removed." />
+<meta name="description" content="Make your linter improve your code. Set your rules, keep the slop out, and tighten up what you already have. New violations fail the build; repaired ones have to be removed." />
 <meta name="theme-color" content="#0d0d0f" />
 <link rel="canonical" href="https://ratchetstrap.chsolutions.ca/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta property="og:site_name" content="RatchetStrap" />
 <meta property="og:title" content="RatchetStrap — ratchet away the slop" />
-<meta property="og:description" content="Make ESLint improve your code. Set your rules, keep the slop out, and tighten up what you already have." />
+<meta property="og:description" content="Make your linter improve your code. Set your rules, keep the slop out, and tighten up what you already have." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://ratchetstrap.chsolutions.ca/" />
 <meta property="og:image" content="https://ratchetstrap.chsolutions.ca/assets/og.png" />
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="A kraft parcel cinched with a red ratchet strap, next to the words: let the agents code, and ratchet away the slop." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="RatchetStrap — ratchet away the slop" />
-<meta name="twitter:description" content="Make ESLint improve your code. Set your rules, keep the slop out, and tighten up what you already have." />
+<meta name="twitter:description" content="Make your linter improve your code. Set your rules, keep the slop out, and tighten up what you already have." />
 <meta name="twitter:image" content="https://ratchetstrap.chsolutions.ca/assets/og.png" />
 <script type="application/ld+json">
 {
@@ -42,11 +42,11 @@
       "@type": "SoftwareApplication",
       "@id": "https://ratchetstrap.chsolutions.ca/#software",
       "name": "RatchetStrap",
-      "description": "An ESLint-native CLI that records existing lint violations in a committed baseline, fails the build on new ones, and fails again when a repaired violation is left stale.",
+      "description": "A linter-native CLI that records existing lint violations in a committed baseline, fails the build on new ones, and fails again when a repaired violation is left stale.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Linter",
       "operatingSystem": "Node.js 20.11 or later",
-      "softwareVersion": "0.7.4",
+      "softwareVersion": "0.8.0",
       "url": "https://ratchetstrap.chsolutions.ca/",
       "codeRepository": "https://github.com/chester-hill-solutions/ratchet-strap",
       "license": "https://opensource.org/license/mit",
@@ -85,7 +85,7 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1>Let the agents code.<br /><span>And ratchet away the slop.</span></h1>
-        <p class="lead">Make ESLint improve your code. Set your rules, keep the slop out, and tighten up what you have.</p>
+        <p class="lead">Make your linter improve your code. Set your rules, keep the slop out, and tighten up what you have.</p>
         <p class="lead lead-sub">One file to keep your code clean, on every pull request.</p>
         <div class="actions">
           <a class="btn btn-solid btn-lg" href="#install">Get started</a>
@@ -95,7 +95,7 @@
           <code>bun add --dev @chester-hill-solutions/ratchet-strap</code>
           <button class="copy" type="button" data-copy="bun add --dev @chester-hill-solutions/ratchet-strap">Copy</button>
         </div>
-        <p class="fine">Also <code class="inline">npm install --save-dev @chester-hill-solutions/ratchet-strap</code>. Prefer the bare name? <code class="inline">npm install ratchet-strap@npm:@chester-hill-solutions/ratchet-strap</code> aliases it locally, with no wrapper package. Node 20.11 or later; it uses the ESLint you already have.</p>
+        <p class="fine">Also <code class="inline">npm install --save-dev @chester-hill-solutions/ratchet-strap</code>. Prefer the bare name? <code class="inline">npm install ratchet-strap@npm:@chester-hill-solutions/ratchet-strap</code> aliases it locally, with no wrapper package. Node 20.11 or later; it uses the linter you already have. ESLint is the default; Biome, Oxlint and Deno lint reports are supported too.</p>
       </div>
       <div class="hero-art">
         <img src="assets/logo-512.png" alt="A kraft parcel cinched with a red ratchet strap" width="512" height="512" />
@@ -108,7 +108,7 @@
       <div class="split">
         <div>
           <h2>Let your agent decide.</h2>
-          <p class="body">Paste this into the agent that already knows your repository. It measures what ESLint reports today, finds the CI job that would run the gate, and tells you whether adopting this is a one-command change or a migration.</p>
+          <p class="body">Paste this into the agent that already knows your repository. It measures what your linter reports today (ESLint by default, or Biome, Oxlint or Deno lint), finds the CI job that would run the gate, and tells you whether adopting this is a one-command change or a migration.</p>
           <p class="body">It reports and stops. Nothing is installed, no config is edited, no baseline is written.</p>
           <ul class="ticks">
             <li>A verdict: adopt, adopt after one fix, or not a fit.</li>
@@ -116,7 +116,7 @@
             <li>The exact CI job and command that would run the gate.</li>
             <li>The rules that must stay errors, so the baseline cannot hide them.</li>
           </ul>
-          <p class="fine">Works in Claude Code, Codex, Cursor, or anything with shell access. It needs permission to run <code class="inline">eslint .</code>.</p>
+          <p class="fine">Works in Claude Code, Codex, Cursor, or anything with shell access. It needs permission to run the linter's report command (for ESLint, <code class="inline">eslint . --format json</code>).</p>
         </div>
         <div class="card">
           <div class="card-head">
@@ -125,10 +125,10 @@
           </div>
           <pre class="code agent-prompt" id="agent-prompt">You are deciding whether the npm package ratchet-strap fits this repository. Report only: do not install anything, edit config, or write a baseline.
 
-What it does: ESLint does the detection. RatchetStrap records the violations that already exist in a committed .ratchet-strap.json, fails the build on any new one, and fails again when a repaired violation is left in the baseline. Commands: ratchet-strap init | check | tighten | add | inspect | rules | profiles. Exit codes 0 pass, 1 violations, 2 bad input.
+What it does: the linter does the detection (ESLint by default, or Biome, Oxlint or Deno lint). RatchetStrap records the violations that already exist in a committed .ratchet-strap.json, fails the build on any new one, and fails again when a repaired violation is left in the baseline. Commands: ratchet-strap init | check | tighten | add | inspect | rules | profiles. Exit codes 0 pass, 1 violations, 2 bad input.
 
 Inspect this repository and answer:
-1. Is ESLint installed, and is there a flat config? What does `eslint . --format json` report today: total violations, errors vs warnings, and the top five rule ids?
+1. Which supported linter is installed and configured (ESLint, Biome, Oxlint or Deno lint)? What does its JSON report command (for ESLint, `eslint . --format json`) report today: total violations, errors vs warnings, and the top five rule ids?
 2. Is lint run in CI, on which trigger, and with what command? Does an existing ratchet, baseline or max-warnings budget already exist?
 3. Who changes lint config: how many contributors, and do coding agents commit here?
 4. Which of these rules would need to stay errors rather than baselined warnings?
@@ -150,7 +150,7 @@ Base every number on output you ran, and quote the command that produced it.</pr
     <div class="wrap">
       <div class="sect-head">
         <h2>Two things that used to slip through.</h2>
-        <p>Your rules, ESLint's detection. A warning-only setup never fixes either finding below, which is what the baseline is for. No ESLint, nothing to ratchet.</p>
+        <p>Your rules, your linter's detection. A warning-only setup never fixes either finding below, which is what the baseline is for. No linter, nothing to ratchet.</p>
       </div>
       <div class="split examples">
         <article class="card">
@@ -203,7 +203,7 @@ Base every number on output you ran, and quote the command that produced it.</pr
           <p class="card-foot">Four states instead of eight combinations; impossible states are unrepresentable. Old baseline entries become <code class="inline">stale</code> until tightened.</p>
         </article>
       </div>
-      <p class="fine">The rule IDs are house-rule names, not detectors bundled here. Any ESLint rule works; RatchetStrap makes the new finding fail, the repair visible, and the suppression count.</p>
+      <p class="fine">The rule IDs are house-rule names, not detectors bundled here. ESLint, Biome, Oxlint and Deno lint reports work; RatchetStrap makes the new finding fail and the repair visible. Inline-suppressed diagnostics are counted for ESLint only, because the other JSON reports do not expose them.</p>
     </div>
   </section>
 
@@ -226,8 +226,8 @@ Base every number on output you ran, and quote the command that produced it.</pr
         </li>
         <li>
           <span class="num">03</span>
-          <h3>Suppressed still counts</h3>
-          <p>Hide a diagnostic behind a disable comment and it still counts against you.</p>
+          <h3>Suppressed still counts (ESLint)</h3>
+          <p>For ESLint, hiding a diagnostic behind a disable comment still counts against you. Biome, Oxlint and Deno lint JSON reports do not expose suppressed diagnostics.</p>
         </li>
         <li>
           <span class="num">04</span>
@@ -250,16 +250,16 @@ Base every number on output you ran, and quote the command that produced it.</pr
 <span class="ln"><span class="p">$</span> ratchet-strap check --exec-eslint</span>
 <span class="ln out good">exit 0 — clean</span></code></pre>
         </div>
-        <p class="term-note">Output abridged. Every command prints JSON.</p>
+        <p class="term-note">Output abridged. Every command prints JSON. ESLint is shown; use <code class="inline">--exec-biome</code>, <code class="inline">--exec-oxlint</code> or <code class="inline">--exec-deno-lint</code> for the other supported linters.</p>
       </div>
       <div>
         <h2>How it works</h2>
-        <p class="body">A Node script: spawn your ESLint, turn each diagnostic into an identity, set-diff against the committed baseline. No model calls, no network, no parsing your source.</p>
+        <p class="body">A Node script: spawn your linter (or read its JSON), turn each diagnostic into an identity, set-diff against the committed baseline. No model calls, no network, no parsing your source.</p>
         <ol class="steps">
           <li>
             <div>
               <h3>Turn the rules on</h3>
-              <p>Enable the ESLint rules you want to ratchet in your flat config.</p>
+              <p>Enable the rules you want to ratchet in your linter's config.</p>
             </div>
           </li>
           <li>
@@ -271,7 +271,7 @@ Base every number on output you ran, and quote the command that produced it.</pr
           <li>
             <div>
               <h3>Check on every run</h3>
-              <p><code class="inline">check</code> reruns your ESLint scope and never writes. CI runs the same command.</p>
+              <p><code class="inline">check</code> reruns your linter scope and never writes. CI runs the same command.</p>
             </div>
           </li>
           <li>
@@ -285,6 +285,30 @@ Base every number on output you ran, and quote the command that produced it.</pr
     </div>
   </section>
 
+  <section class="sect" id="linters">
+    <div class="wrap split">
+      <div>
+        <h2>ESLint first. Not only ESLint.</h2>
+        <p class="body">The same ratchet works with ESLint, Biome, Oxlint and Deno lint. Each linter has its own pinned adapter and baseline, so one report cannot silently masquerade as another.</p>
+        <ul class="ticks">
+          <li>ESLint remains the default and the only count profile.</li>
+          <li>Biome, Oxlint and Deno lint run in identity mode with their native rule IDs.</li>
+          <li>Use <code class="inline">--config FILE</code> to pass the selected linter's config path.</li>
+          <li>Inline-suppressed diagnostics are counted for ESLint only; the other JSON reports do not expose them.</li>
+        </ul>
+        <p class="fine">Full adapter, report and rule-ID details are in the <a href="https://github.com/chester-hill-solutions/ratchet-strap#other-linters">README</a>.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>pick a linter</span><span>examples</span></div>
+        <pre class="code cmd"><code><span class="p">$</span> ratchet-strap init --rules no-console --exec-eslint
+<span class="p">$</span> ratchet-strap init --profile biome@1 --rules lint/suspicious/noDebugger --exec-biome
+<span class="p">$</span> ratchet-strap init --profile oxlint@1 --rules 'eslint(no-debugger)' --exec-oxlint
+<span class="p">$</span> ratchet-strap init --profile deno-lint@1 --rules no-unused-vars --exec-deno-lint</code></pre>
+        <p class="card-foot">Saved reports work too: <code class="inline">biome-report.json</code>, <code class="inline">oxlint-report.json</code> and <code class="inline">deno-lint-report.json</code> are the profile defaults.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="sect" id="baseline">
     <div class="wrap split split-rev">
       <div>
@@ -292,9 +316,9 @@ Base every number on output you ran, and quote the command that produced it.</pr
         <p class="body">An identity is the file, the rule id, the message and the occurrence number. Move unchanged code around inside a file and the baseline still matches.</p>
         <ul class="ticks">
           <li>Diagnostic, not semantic. Rename a file or change a message and you may need a reviewed migration.</li>
-          <li>Count profiles are weaker on purpose: one fixed violation can offset a new one of the same rule anywhere in scope.</li>
-          <li>Suppressed messages join the same numbering, so silencing one does not remove it.</li>
-          <li>It never downloads ESLint, edits your config or repairs your code.</li>
+          <li>Count profiles are ESLint-only and weaker on purpose: one fixed violation can offset a new one of the same rule anywhere in scope.</li>
+          <li>For ESLint, suppressed messages join the same numbering, so silencing one does not remove it.</li>
+          <li>It never downloads a linter, edits your config or repairs your code.</li>
         </ul>
       </div>
       <div class="card">
@@ -336,7 +360,7 @@ Base every number on output you ran, and quote the command that produced it.</pr
     <div class="wrap split">
       <div>
         <h2>Start with three commands</h2>
-        <p class="body">Leave your ESLint setup alone. Run three commands, commit one file, and every pull request after that is measured.</p>
+        <p class="body">Leave your linter setup alone. Run three commands, commit one file, and every pull request after that is measured.</p>
         <div class="actions">
           <a class="btn btn-solid" href="https://github.com/chester-hill-solutions/ratchet-strap#readme">Read the docs</a>
           <a class="btn btn-ghost" href="https://www.npmjs.com/package/ratchet-strap">npm package</a>
@@ -368,7 +392,7 @@ Base every number on output you ran, and quote the command that produced it.</pr
     </div>
   </div>
   <div class="wrap foot-row">
-    <p><span>RatchetStrap <span class="muted">v0.7.4</span> · MIT</span> <span class="co">Chester Hill Solutions</span></p>
+    <p><span>RatchetStrap <span class="muted">v0.8.0</span> · MIT</span> <span class="co">Chester Hill Solutions</span></p>
     <nav class="foot-links" aria-label="Project">
       <a href="https://github.com/chester-hill-solutions/ratchet-strap#readme">README</a>
       <a href="https://github.com/chester-hill-solutions/ratchet-strap/blob/main/CHANGELOG.md">Changelog</a>
