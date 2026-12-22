@@ -15,10 +15,11 @@ cp -R node_modules/@chester-hill-solutions/ratchet-strap/house-rules ./house-rul
 ```
 
 The CLI loads `./house-rules/index.mjs` when it exists. Point it elsewhere with
-`--house-rules DIR`:
+`--house-rules FILE|DIR` (a directory resolves to its `index.mjs`):
 
 ```bash
-ratchet-strap rules --house-rules ./house-rules/index.mjs
+ratchet-strap rules --house-rules ./house-rules
+ratchet-strap rules --house-rules=./house-rules/index.mjs
 ```
 
 Programmatic consumers pass the same module:

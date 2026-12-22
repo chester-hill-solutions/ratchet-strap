@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.4 — 2026-12-22
+
+- `--house-rules` accepts a file or a directory (loading `<dir>/index.mjs`), supports
+  both `--house-rules PATH` and `--house-rules=PATH`, rejects a missing value with
+  exit code 2, validates that the module exports an object as `default` or
+  `houseRules`, and is documented in CLI help.
+- `configureHouseRules` now rejects non-object values so programmatic misuse fails
+  with a clear error instead of `Cannot read properties of undefined`.
+- Stale baseline lock files record the writer PID and are recovered when that
+  process is no longer alive. A live holder or an unrecognized lock is preserved
+  and reported with the lock path.
+- Documented the deliberate identity tradeoff: line and column are omitted, so an
+  identical rule+message diagnostic replaced within the same file at the same
+  occurrence ordinal is indistinguishable and does not fail the gate.
+- Removed the nonexistent `migrate` command from the website copy.
+- `prepublishOnly` now uses `bun run build`.
+- Added CLI-entry tests for house-rules loading, `--previous-baseline`, `add`
+  preview/write, `init --exec-eslint`, rejected commands, and lock recovery.
+
 ## 0.7.3 — 2026-11-30
 
 - A baseline that **lowers** a metric (for example a complexity that went from

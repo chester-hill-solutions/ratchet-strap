@@ -474,8 +474,9 @@ export default [
 ];
 ```
 
-The CLI loads `./house-rules/index.mjs` by default; use `--house-rules FILE`
-to point elsewhere. Programmatic consumers call `configureHouseRules()`.
+The CLI loads `./house-rules/index.mjs` by default; use `--house-rules FILE|DIR`
+(or `--house-rules=FILE|DIR`) to point elsewhere. A directory resolves to its
+`index.mjs`. Programmatic consumers call `configureHouseRules()`.
 
 | File | Contents |
 | --- | --- |
@@ -496,6 +497,19 @@ your enabled profiles or your exclusions.
 New projects should use `eslint@1`. A project that already has a count gate can
 adopt `eslint-counts@1` deliberately; baselines pin their adapter, and there is
 no implicit conversion between counts and identities.
+
+### Identity stability and its tradeoff
+
+Identity-mode baselines record `file:rule:message#occurrence` and deliberately
+omit line and column. Moving or reformatting code therefore keeps an existing
+diagnostic's identity stable, so a moved violation does not fail `check`.
+
+The tradeoff: within one file, an identical rule and message is identified only
+by its occurrence ordinal. If you fix an old warning on one line and introduce an
+identical rule+message warning on another line of the same file, it becomes the
+same `#occurrence` identity and `check` will not fail the gate. Use a different
+rule, message or file when you need a distinct identity, or review that change
+manually.
 
 ## Commands
 
