@@ -103,21 +103,26 @@ export function summarizeIdentities(
   };
 }
 
-/** Digits replaced by a placeholder, with the numbers kept for comparison. */
-function metricShape(identity: string): { key: string; numbers: number[] } {
+/** Only digits in the diagnostic message can be a metric. Keep the path, rule and occurrence exact. */
+function metricShape(identity: string, ruleId: string): { key: string; numbers: number[] } {
   const numbers: number[] = [];
-  const key = identity.replace(/\d+/g, (digits) => {
+  const marker = `:${ruleId}:`;
+  const separator = identity.indexOf(marker);
+  const end = identity.lastIndexOf("#");
+  const start = separator + marker.length;
+  if (separator < 0 || end <= start) return { key: identity, numbers };
+  const message = identity.slice(start, end).replace(/\d+/g, (digits) => {
     numbers.push(Number(digits));
     return "#";
   });
-  return { key, numbers };
+  return { key: identity.slice(0, start) + message + identity.slice(end), numbers };
 }
 
 /** A stale identity that differs from `candidate` only by one lower metric. */
-function improvementOver(candidate: string, stale: string[]): string | undefined {
-  const shape = metricShape(candidate);
+function improvementOver(ruleId: string, candidate: string, stale: string[]): string | undefined {
+  const shape = metricShape(candidate, ruleId);
   return stale.find((existing) => {
-    const other = metricShape(existing);
+    const other = metricShape(existing, ruleId);
     if (other.key !== shape.key || other.numbers.length !== shape.numbers.length) return false;
     let differing = -1;
     for (let index = 0; index < shape.numbers.length; index++) {
@@ -139,7 +144,7 @@ function reconcileImprovements(added: IdentityMap, stale: IdentityMap): void {
     const remaining: string[] = [];
     for (const value of values) {
       const staleValues = stale[ruleId] ?? [];
-      const match = improvementOver(value, staleValues);
+      const match = improvementOver(ruleId, value, staleValues);
       if (match === undefined) {
         remaining.push(value);
         continue;
