@@ -197,6 +197,15 @@ describe("metric improvements", () => {
     expect(tightened.identities.complexity?.[0]).toContain("of 159");
   });
 
+  test("moving unchanged debt to a lower-numbered file is never a metric improvement", () => {
+    const previous = { ...complexityBaseline(161), identities: complexity(161, "/repo/v2/a.ts").identities };
+    const moved = complexity(161, "/repo/v1/a.ts");
+    const current = { ...previous, identities: moved.identities };
+    expect(evaluateIdentities(previous, moved).added).toEqual(moved.identities);
+    expect(evaluateIdentities(current, moved, previous).baselineGrowth).toEqual(moved.identities);
+    expect(evaluateIdentities(previous, complexity(159, "/repo/v2/a.ts")).ok).toBe(true);
+  });
+
   test("still refuses a higher metric", () => {
     const result = evaluateIdentities(complexityBaseline(161), complexity(165));
     expect(result.canTighten).toBe(false);
