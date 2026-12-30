@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2 — 2026-12-30
+
+- Keep numbered paths, rule IDs and occurrence suffixes fixed when comparing lint metrics.
+  Moving a finding from `v2/` to `v1/` now counts as a new finding.
+
 ## 0.8.1 — 2026-12-22
 
 - Corrected the README npm alias examples to `^0.8.0`, added the website link, and
